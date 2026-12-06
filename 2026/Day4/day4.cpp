@@ -1,96 +1,70 @@
 #include "../_Utils/helpers.h"
-#include <algorithm>
 #include <iostream>
-#include <map>
-#include <print>
-#include <set>
 #include <string>
-#include <unordered_map>
-#include <vector>
+#include <utility>
 
 using namespace std;
 
-bool checkRepeating(string pattern, string seq) {
+pair<int, string> getInstruction(const string& seq) {
 
-  string newString;
-  for (int i = 0; i < seq.length(); i++) {
-    newString += pattern[i % pattern.length()];
-  }
+    for (size_t len = 1; len <= seq.length(); len++) {
 
-  int index = 0;
-  for (char c : newString) {
-    if (c != seq[index] && seq[index] != '?') {
-      return false;
+        string pattern(len, '?');
+        bool valid = true;
+
+        for (size_t i = 0; i < seq.length(); i++) {
+
+            if (seq[i] == '?') {
+                continue;
+            }
+
+            size_t index = i % len;
+
+            if (pattern[index] == '?') {
+                pattern[index] = seq[i];
+            } else if (pattern[index] != seq[i]) {
+                valid = false;
+                break;
+            }
+        }
+
+        if (valid) {
+            for (char& c : pattern) {
+                if (c == '?') {
+                    c = 'r';
+                }
+            }
+
+            return {static_cast<int>(len), pattern};
+        }
     }
-    index++;
-  }
-  return true;
-}
 
-vector<string> getPermutations(string root, string extra = "") {
-  vector<string> permutations;
-
-  auto generate = [&](string s) {
-    sort(s.begin(), s.end());
-
-    do {
-      permutations.push_back(s);
-    } while (next_permutation(s.begin(), s.end()));
-  };
-
-  if (extra.empty()) {
-    generate(root);
-  } else {
-    for (char c : extra) {
-      generate(root + c);
-    }
-  }
-
-  return permutations;
-}
-
-pair<int, string> getInstructiion(string seq) {
-
-  if (all_of(seq.begin(), seq.end(), [](char c) { return c == '?'; })) {
-    return {1, "A"};
-  }
-
-  string root = "";
-  int count = 0;
-  string winningstring = "";
-  for (char c : seq) {
-    if (c != '?' && root.find(c) == string::npos) {
-      root += c;
-    }
-  }
-  bool foundPattern = false;
-  vector<string> toCheck = getPermutations(root, "");
-  while (!foundPattern) {
-    vector<string> newChecks;
-    for (string check : toCheck) {
-      if (checkRepeating(check, seq)) {
-        winningstring = check;
-        count = check.length();
-        foundPattern = true;
-      }
-      for (char c : root) {
-        vector<string> perms = getPermutations(check, string(1, c));
-        newChecks.insert(newChecks.end(), perms.begin(), perms.end());
-      }
-    }
-    toCheck = newChecks;
-  }
-
-  return {count, winningstring};
+    return {0, ""};
 }
 
 int main() {
-  auto inputs = parseFile("part1.txt");
+    auto inputs = parseFile("part1.txt");
 
-  int runningCount = 0;
-  for (string item : inputs) {
-    pair<int, string> out = getInstructiion(item);
-    runningCount += out.first;
-  }
-  cout << "Total: " << runningCount << endl;
+    int runningCount = 0;
+
+    for (const string& item : inputs) {
+        auto [count, pattern] = getInstruction(item);
+        runningCount += count;
+    }
+
+    cout << "Total: " << runningCount << endl;
+
+    string part2;
+
+    for (string line : inputs){
+      part2 += line;
+    }
+
+    auto [count, pattern] = getInstruction(part2);
+
+    cout << "Total 2: " << count << endl;
+
+
+
+    return 0;
 }
